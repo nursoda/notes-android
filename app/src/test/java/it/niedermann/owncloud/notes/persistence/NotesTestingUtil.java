@@ -58,14 +58,16 @@ public class NotesTestingUtil {
     /**
      * Pretends managing {@link SingleSignOnAccount}s by using own private {@link SharedPreferences}.
      *
-     * @param ssoAccount this account will be added
+     * @param ssoAccounts these accounts will be available
      */
-    public static void mockSingleSignOn(@NonNull SingleSignOnAccount ssoAccount) throws IOException {
+    public static void mockSingleSignOn(@NonNull SingleSignOnAccount... ssoAccounts) throws IOException {
         final var sharedPrefs = ApplicationProvider.getApplicationContext().getSharedPreferences("TEMP_SHARED_PREFS_" + currentLong++, Context.MODE_PRIVATE);
-        sharedPrefs.edit().putString("PREF_ACCOUNT_STRING" + ssoAccount.name, SingleSignOnAccount.toString(ssoAccount)).commit();
         AccountImporter.setSharedPreferences(sharedPrefs);
 
-        AccountManager.get(ApplicationProvider.getApplicationContext())
-                .addAccountExplicitly(new android.accounts.Account(ssoAccount.name, FILES_APP_ACCOUNT_TYPE), null, null);
+        for (final var ssoAccount : ssoAccounts) {
+            sharedPrefs.edit().putString("PREF_ACCOUNT_STRING" + ssoAccount.name, SingleSignOnAccount.toString(ssoAccount)).commit();
+            AccountManager.get(ApplicationProvider.getApplicationContext())
+                    .addAccountExplicitly(new android.accounts.Account(ssoAccount.name, FILES_APP_ACCOUNT_TYPE), null, null);
+        }
     }
 }

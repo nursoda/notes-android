@@ -17,6 +17,6 @@ interface CapabilitiesDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(capabilities: Capabilities)
 
-    @Query("SELECT * FROM capabilities WHERE id = 1")
-    fun getCapabilities(): Capabilities
+    @Query("SELECT * FROM capabilities WHERE id = (SELECT id FROM Account WHERE accountName = :accountName)")
+    fun getCapabilities(accountName: String): Capabilities?
 }

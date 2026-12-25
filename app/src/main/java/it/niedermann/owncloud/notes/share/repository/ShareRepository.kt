@@ -64,7 +64,7 @@ class ShareRepository(private val applicationContext: Context, private val accou
         }
     }
 
-    fun getCapabilities(): Capabilities = notesRepository.capabilities
+    fun getCapabilities(): Capabilities = notesRepository.getCapabilities(account.name)
 
     // region API calls
     @Suppress("NestedBlockDepth")
@@ -134,7 +134,7 @@ class ShareRepository(private val applicationContext: Context, private val accou
     fun isAllowDownloadAndSync(share: OCShare): Boolean {
         val entity = getShareByPathAndDisplayName(share)
         val attributes = entity?.attributes ?: return false
-        val capabilities = notesRepository.capabilities
+        val capabilities = getCapabilities()
         val shouldUseShareAttributesV2 =
             (capabilities.nextcloudMajorVersion?.toInt() ?: 0) >= UpdateShareRequest.SHARE_ATTRIBUTES_V2_MIN_VERSION
         return if (shouldUseShareAttributesV2) {

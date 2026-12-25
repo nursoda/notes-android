@@ -49,6 +49,7 @@ public class CapabilitiesWorker extends Worker {
     @Override
     public Result doWork() {
         final var repo = NotesRepository.getInstance(getApplicationContext());
+        var result = Result.success();
         for (final var account : repo.getAccounts()) {
             try {
                 final var ssoAccount = AccountImporter.getSingleSignOnAccount(getApplicationContext(), account.getAccountName());
@@ -65,17 +66,17 @@ public class CapabilitiesWorker extends Worker {
                 if (e instanceof NextcloudHttpRequestFailedException) {
                     if (((NextcloudHttpRequestFailedException) e).getStatusCode() == HttpURLConnection.HTTP_NOT_MODIFIED) {
                         Log.i(TAG, "Capabilities not modified.");
-                        return Result.success();
+                        continue;
                     } else if (((NextcloudHttpRequestFailedException) e).getStatusCode() == HttpURLConnection.HTTP_UNAVAILABLE) {
                         Log.i(TAG, "Server is in maintenance mode.");
-                        return Result.success();
+                        continue;
                     }
                 }
                 e.printStackTrace();
-                return Result.failure();
+                result = Result.failure();
             }
         }
-        return Result.success();
+        return result;
     }
 
     public static void update(@NonNull Context context) {

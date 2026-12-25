@@ -29,7 +29,7 @@ class UserStatusRepository(
     private val notesRepository: NotesRepository by lazy { NotesRepository.getInstance(context) }
     private val api by lazy { ApiProvider.getInstance().getUserStatusAPI(context, ssoAccount) }
 
-    fun getCapabilities(): Capabilities = notesRepository.capabilities
+    fun getCapabilities(): Capabilities = notesRepository.getCapabilities(ssoAccount.name)
 
     suspend fun fetchPredefinedStatuses(): ArrayList<PredefinedStatus> = withContext(Dispatchers.IO) {
         try {

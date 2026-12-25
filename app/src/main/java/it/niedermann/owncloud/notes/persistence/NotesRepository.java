@@ -235,12 +235,11 @@ public class NotesRepository {
     // Accounts
     @AnyThread
     public LiveData<ImportStatus> addAccount(@NonNull String url, @NonNull String username, @NonNull String accountName, @NonNull Capabilities capabilities, @Nullable String displayName, @NonNull IResponseCallback<Account> callback) {
-        db.getCapabilitiesDao().insert(capabilities);
-
         final var account = db.getAccountDao().getAccountById(db.getAccountDao().insert(new Account(url, username, accountName, displayName, capabilities)));
         if (account == null) {
             callback.onError(new Exception("Could not read created account."));
         } else {
+            insertCapabilities(account.getId(), capabilities);
             if (isSyncPossible()) {
                 syncActive.put(account.getId(), true);
                 try {
@@ -298,8 +297,8 @@ public class NotesRepository {
         db.getAccountDao().deleteAccount(account);
     }
 
-    public Capabilities getCapabilities() {
-        return db.getCapabilitiesDao().getCapabilities();
+    public Capabilities getCapabilities(@NonNull String accountName) {
+        return Objects.requireNonNullElseGet(db.getCapabilitiesDao().getCapabilities(accountName), Capabilities::new);
     }
 
     public Account getAccountByName(String accountName) {
@@ -334,7 +333,8 @@ public class NotesRepository {
         db.getAccountDao().updateCapabilitiesETag(id, capabilitiesETag);
     }
 
-    public void insertCapabilities(Capabilities capabilities) {
+    public void insertCapabilities(long accountId, @NonNull Capabilities capabilities) {
+        capabilities.id = accountId;
         db.getCapabilitiesDao().insert(capabilities);
     }
 

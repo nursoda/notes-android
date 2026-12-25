@@ -17,6 +17,7 @@ import com.nextcloud.android.sso.api.ParsedResponse;
 import com.nextcloud.android.sso.model.SingleSignOnAccount;
 
 import java.util.Map;
+import java.util.Objects;
 
 import it.niedermann.owncloud.notes.persistence.sync.OcsAPI;
 import it.niedermann.owncloud.notes.shared.model.Capabilities;
@@ -35,8 +36,11 @@ public class CapabilitiesClient {
     public static Capabilities getCapabilities(@NonNull Context context, @NonNull SingleSignOnAccount ssoAccount, @Nullable String lastETag, @NonNull ApiProvider apiProvider) throws Throwable {
         FilesAppAccount.ensureExists(context, ssoAccount.name);
         final var ocsAPI = apiProvider.getOcsAPI(context, ssoAccount);
+        final var repository = NotesRepository.getInstance(context);
+        final var storedETag = repository.getCapabilities(ssoAccount.name).getETag();
+        final var eTag = Objects.equals(storedETag, lastETag) ? lastETag : null;
         try {
-            final var response = ocsAPI.getCapabilities(lastETag).blockingSingle();
+            final var response = ocsAPI.getCapabilities(eTag).blockingSingle();
             final var capabilities = response.getResponse().ocs.data;
             final var headers = response.getHeaders();
             if (headers != null) {
@@ -45,8 +49,10 @@ public class CapabilitiesClient {
                 Log.w(TAG, "Response headers of capabilities are null");
             }
 
-            final var repository = NotesRepository.getInstance(context);
-            repository.insertCapabilities(capabilities);
+            final var account = repository.getAccountByName(ssoAccount.name);
+            if (account != null) {
+                repository.insertCapabilities(account.getId(), capabilities);
+            }
 
             return capabilities;
         } catch (RuntimeException e) {

@@ -20,7 +20,7 @@ import java.io.Serializable;
 @Entity(tableName = "capabilities")
 public class Capabilities implements Serializable {
     @PrimaryKey
-    public int id = 1;
+    public long id;
 
     /**
      * 30(Major) .0(Minor). 5(Micro)
