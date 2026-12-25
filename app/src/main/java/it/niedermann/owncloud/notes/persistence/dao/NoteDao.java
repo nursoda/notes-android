@@ -12,6 +12,7 @@ import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+import androidx.room.Transaction;
 import androidx.room.Update;
 
 import java.util.List;
@@ -35,6 +36,15 @@ public interface NoteDao {
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
     int updateNote(Note newNote);
+
+    /**
+     * A running synchronization may assign the {@link Note#remoteId} at any time.
+     */
+    @Transaction
+    default int updateNoteKeepingRemoteId(Note note) {
+        note.setRemoteId(getRemoteId(note.getId()));
+        return updateNote(note);
+    }
 
     String getNoteById = "SELECT * FROM NOTE WHERE id = :id";
     String count = "SELECT COUNT(*) FROM NOTE WHERE status != 'LOCAL_DELETED' AND accountId = :accountId";

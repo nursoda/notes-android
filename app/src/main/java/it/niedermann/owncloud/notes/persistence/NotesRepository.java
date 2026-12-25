@@ -608,7 +608,7 @@ public class NotesRepository {
             }
             newNote = new Note(oldNote.getId(), remoteId, Calendar.getInstance(), title, newContent, oldNote.getCategory(), oldNote.getFavorite(), oldNote.getETag(), DBStatus.LOCAL_EDITED, localAccount.getId(), generateNoteExcerpt(newContent, title), oldNote.getScrollY(), oldNote.isShared(), oldNote.getReadonly());
         }
-        int rows = db.getNoteDao().updateNote(newNote);
+        int rows = db.getNoteDao().updateNoteKeepingRemoteId(newNote);
         // if data was changed, set new status and schedule sync (with callback); otherwise invoke callback directly.
         if (rows > 0) {
             notifyWidgets();
@@ -1011,6 +1011,6 @@ public class NotesRepository {
     }
 
     public void updateNote(Note note) {
-        db.getNoteDao().updateNote(note);
+        db.getNoteDao().updateNoteKeepingRemoteId(note);
     }
 }
