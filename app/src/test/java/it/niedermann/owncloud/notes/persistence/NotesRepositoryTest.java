@@ -238,6 +238,7 @@ public class NotesRepositoryTest {
     public void moveNoteToAnotherAccount() throws InterruptedException {
         final var repoSpy = spy(repo);
         final var noteToMove = repoSpy.getNoteById(1);
+        noteToMove.setReadonly(true);
 
         assertEquals(VOID, noteToMove.getStatus());
         assertEquals(3, repoSpy.getLocalModifiedNotes(secondAccount.getId()).size());
@@ -252,6 +253,7 @@ public class NotesRepositoryTest {
         assertEquals("C", movedNote.getContent());
         assertEquals("Movies", movedNote.getCategory());
         assertEquals(LOCAL_EDITED, movedNote.getStatus());
+        assertFalse(movedNote.getReadonly());
 
         verify(repoSpy, times(1)).deleteNoteAndSync(any(), anyLong());
         verify(repoSpy, times(1)).addNoteAndSync(any(), any());

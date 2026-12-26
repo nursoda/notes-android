@@ -65,6 +65,7 @@ class RemoteNotesMerger(private val repo: NotesRepository, private val localAcco
             modified.timeInMillis,
             remoteNote.title,
             remoteNote.favorite,
+            remoteNote.readonly,
             remoteNote.category,
             remoteNote.eTag,
             remoteNote.content,

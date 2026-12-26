@@ -134,6 +134,7 @@ public class Note implements Serializable, Item {
         this.category = category;
         this.eTag = eTag;
         this.isShared = isShared;
+        this.readonly = readonly;
     }
 
     @Ignore
